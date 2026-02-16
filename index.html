@@ -3,91 +3,90 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>صنايعي تونس | المنصة المتكاملة</title>
+    <title>صنايعي تونس | المنصة الشاملة</title>
     <style>
-        :root { --primary: #2563eb; --secondary: #10b981; --danger: #ef4444; --bg: #f8fafc; --white: #ffffff; }
-        body { font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; background: var(--bg); color: #333; overflow-x: hidden; }
+        :root { --primary: #2563eb; --secondary: #10b981; --danger: #ef4444; --admin-bg: #1e293b; --bg: #f8fafc; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; background: var(--bg); color: #333; }
 
-        /* --- نظام التنقل بين الصفحات --- */
+        /* التحكم في الصفحات */
         .page { display: none; min-height: 100vh; }
         .page.active { display: block; }
+        .flex-page.active { display: flex; align-items: center; justify-content: center; }
 
-        /* --- شاشة الدخول (Login Page) --- */
-        #login-page { 
-            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
-            display: none; align-items: center; justify-content: center; 
-        }
-        #login-page.active { display: flex; }
-        .auth-card { 
-            background: var(--white); padding: 40px; border-radius: 24px; 
-            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); width: 90%; max-width: 400px; text-align: center;
-        }
-        .logo-large { font-size: 32px; font-weight: 900; color: var(--primary); margin-bottom: 10px; }
+        /* واجهة الدخول */
+        #login-page { background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); }
+        .auth-card { background: white; padding: 40px; border-radius: 24px; box-shadow: 0 20px 25px rgba(0,0,0,0.1); width: 90%; max-width: 400px; text-align: center; }
         
-        /* --- الصفحة الرئيسية (Main App) --- */
-        header { 
-            background: var(--white); padding: 12px 5%; display: flex; 
-            justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0;
-            position: sticky; top: 0; z-index: 100;
-        }
-        .user-nav-pill { 
-            background: #f1f5f9; padding: 6px 16px; border-radius: 50px; 
-            display: flex; align-items: center; gap: 15px; border: 1px solid #e2e8f0;
-        }
-        .balance-tag { background: var(--primary); color: white; padding: 2px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
-        
-        /* --- العناصر المشتركة --- */
+        /* الهيدر */
+        header { background: white; padding: 12px 5%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 100; }
+        .user-pill { background: #f1f5f9; padding: 6px 16px; border-radius: 50px; display: flex; align-items: center; gap: 12px; border: 1px solid #e2e8f0; }
+
+        /* لوحة المدير */
+        .admin-header { background: var(--admin-bg); color: white; padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; }
+        .admin-table { width: 100%; border-collapse: collapse; margin-top: 20px; background: white; border-radius: 10px; overflow: hidden; }
+        .admin-table th, .admin-table td { padding: 15px; text-align: center; border-bottom: 1px solid #eee; }
+        .admin-table th { background: #334155; color: white; }
+
+        /* العناصر العامة */
         .container { padding: 25px 5%; max-width: 900px; margin: 0 auto; }
-        .card { background: var(--white); padding: 25px; border-radius: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 25px; }
-        input, select, textarea { 
-            width: 100%; padding: 14px; margin: 10px 0; border: 2px solid #f1f5f9; 
-            border-radius: 12px; font-size: 15px; outline: none; box-sizing: border-box; transition: 0.3s;
-        }
-        input:focus { border-color: var(--primary); }
-        .btn { 
-            width: 100%; padding: 14px; border: none; border-radius: 12px; cursor: pointer; 
-            font-weight: 700; font-size: 16px; transition: 0.3s;
-        }
+        .card { background: white; padding: 25px; border-radius: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 25px; }
+        input, select, textarea { width: 100%; padding: 14px; margin: 10px 0; border: 2px solid #f1f5f9; border-radius: 12px; outline: none; box-sizing: border-box; }
+        .btn { width: 100%; padding: 14px; border: none; border-radius: 12px; cursor: pointer; font-weight: 700; transition: 0.3s; }
         .btn-primary { background: var(--primary); color: white; }
-        .btn-outline { background: #eff6ff; color: var(--primary); border: 2px dashed var(--primary); }
-
-        /* معرض الصور */
+        .btn-success { background: var(--secondary); color: white; }
+        
         .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; margin-top: 20px; }
-        .gallery-item { width: 100%; aspect-ratio: 1; border-radius: 12px; object-fit: cover; background: #eee; }
-
-        /* التنبيهات */
-        #toast { 
-            position: fixed; bottom: 20px; right: 20px; background: #333; color: white; 
-            padding: 12px 25px; border-radius: 10px; display: none; z-index: 1000;
-            animation: slideUp 0.3s ease-out;
-        }
-        @keyframes slideUp { from { transform: translateY(100px); } to { transform: translateY(0); } }
+        .gallery-item { width: 100%; aspect-ratio: 1; border-radius: 12px; object-fit: cover; border: 1px solid #ddd; }
+        
+        #toast { position: fixed; bottom: 20px; left: 20px; background: #333; color: white; padding: 12px 25px; border-radius: 10px; display: none; z-index: 1000; }
     </style>
 </head>
 <body>
 
     <div id="toast"></div>
 
-    <section id="login-page" class="page active">
+    <section id="login-page" class="page flex-page active">
         <div class="auth-card">
-            <div class="logo-large">صنايعي تونس</div>
-            <p id="auth-desc" style="color: #64748b; margin-bottom: 30px;">مرحباً بك، سجل دخولك للبدء</p>
+            <h1 style="color:var(--primary); margin:0;">صنايعي تونس</h1>
+            <p style="color:#64748b; margin-bottom:30px;">أدخل بياناتك للمواصلة</p>
             
-            <div id="auth-inputs">
-                <input type="email" id="email" placeholder="البريد الإلكتروني">
-                <input type="password" id="password" placeholder="كلمة السر">
-                
-                <div id="register-only" style="display: none;">
-                    <input type="text" id="fullname" placeholder="الاسم واللقب">
-                    <input type="tel" id="phone" placeholder="رقم الهاتف">
-                    <select id="user-role">
-                        <option value="client">أنا حريف (لوّج على صنايعي)</option>
-                        <option value="artisan">أنا صنايعي (أعرض خدماتي)</option>
-                    </select>
-                </div>
+            <input type="email" id="email" placeholder="البريد الإلكتروني">
+            <input type="password" id="password" placeholder="كلمة السر">
+            
+            <div id="register-fields" style="display: none;">
+                <input type="text" id="fullname" placeholder="الاسم واللقب">
+                <input type="tel" id="phone" placeholder="رقم الهاتف">
+                <select id="user-role">
+                    <option value="client">أنا حريف (لوّج على صنايعي)</option>
+                    <option value="artisan">أنا صنايعي (أعرض خدماتي)</option>
+                </select>
+            </div>
 
-                <button class="btn btn-primary" onclick="handleAuth()" id="main-auth-btn">تسجيل الدخول</button>
-                <p onclick="toggleAuthMode()" id="toggle-link" style="color: var(--primary); cursor: pointer; margin-top: 20px; font-weight: 600;">إنشاء حساب جديد</p>
+            <button class="btn btn-primary" onclick="handleAuth()">دخول</button>
+            <p onclick="toggleAuth()" id="toggle-txt" style="color:var(--primary); cursor:pointer; margin-top:20px; font-weight:600;">إنشاء حساب جديد</p>
+        </div>
+    </section>
+
+    <section id="admin-page" class="page">
+        <div class="admin-header">
+            <div style="font-weight: bold; font-size: 20px;">لوحة المدير العام ⚙️</div>
+            <button onclick="logout()" style="background:rgba(255,255,255,0.2); color:white; border:none; padding:8px 15px; border-radius:8px; cursor:pointer;">خروج</button>
+        </div>
+        <div class="container">
+            <div class="card">
+                <h3>إدارة حسابات D17</h3>
+                <p>قم بشحن رصيد الصنايعي بعد التأكد من التحويل على الرقم: <b>29659141</b></p>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>الاسم</th>
+                            <th>الهاتف</th>
+                            <th>الرصيد</th>
+                            <th>الإجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-list"></tbody>
+                </table>
             </div>
         </div>
     </section>
@@ -95,153 +94,158 @@
     <section id="main-page" class="page">
         <header>
             <div style="font-weight: 900; color: var(--primary); font-size: 20px;">صنايعي.tn</div>
-            <div class="user-nav-pill">
+            <div class="user-pill">
                 <div style="text-align: left; line-height: 1.2;">
                     <div id="nav-name" style="font-weight: 800; font-size: 14px;"></div>
-                    <div id="nav-role-balance">
-                        <small id="nav-role" style="color: #64748b;"></small>
-                        <span id="nav-balance-span" class="balance-tag" style="display:none;"><span id="nav-balance">0</span> د.ت</span>
-                    </div>
+                    <small id="nav-role" style="color: #64748b;"></small>
+                    <span id="nav-balance-box" style="display:none; background:var(--primary); color:white; padding:1px 8px; border-radius:10px; font-size:11px; margin-right:5px;"><span id="nav-balance">0</span> د.ت</span>
                 </div>
-                <div onclick="logout()" style="cursor:pointer; color: var(--danger); font-size: 20px;" title="خروج">🚪</div>
+                <div onclick="logout()" style="cursor:pointer; color:var(--danger); font-size:18px;">🚪</div>
             </div>
         </header>
 
         <div class="container">
-            <div id="artisan-tools" style="display: none;">
+            <div id="artisan-section" style="display: none;">
+                <div class="card" style="border-right: 5px solid var(--danger);">
+                    <h4>شحن الرصيد عبر D17</h4>
+                    <p style="font-size:14px;">أرسل المبلغ للرقم <b>29659141</b> ثم كلمنا واتساب لتفعيل الرصيد.</p>
+                    <a href="https://wa.me/21629659141" class="btn btn-success" style="text-decoration:none; display:block; text-align:center;">إرسال صورة التحويل</a>
+                </div>
                 <div class="card">
-                    <h3 style="margin-top:0">📸 معرض أعمالي</h3>
-                    <p style="font-size: 14px; color: #64748b;">أضف صوراً لخدماتك لزيادة ثقة الحرفاء.</p>
-                    <button class="btn btn-outline" onclick="document.getElementById('img-upload').click()">+ إضافة صورة لعمل جديد</button>
-                    <input type="file" id="img-upload" hidden accept="image/*" onchange="processUpload(this)">
-                    <div id="artisan-gallery" class="gallery-grid"></div>
+                    <h3>📁 معرض أعمالي</h3>
+                    <button class="btn" style="background:#eff6ff; color:var(--primary); border:2px dashed var(--primary)" onclick="document.getElementById('file-in').click()">+ إضافة صورة لعملك</button>
+                    <input type="file" id="file-in" hidden onchange="uploadPhoto(this)">
+                    <div id="gallery" class="gallery-grid"></div>
                 </div>
             </div>
 
-            <div class="card">
-                <h3 id="panel-title">الطلبات المتاحة</h3>
-                <div id="client-post-area" style="display: none;">
-                    <textarea id="job-desc" placeholder="أكتب طلبك هنا (مثال: حاجتي ببلومبي في أريانة)..."></textarea>
-                    <button class="btn btn-primary" onclick="notify('تم نشر طلبك بنجاح!')">نشر الطلب</button>
-                </div>
-                <div id="jobs-feed">
-                    <p style="color: #94a3b8; text-align: center; padding: 20px;">لا توجد طلبات جديدة حالياً.</p>
+            <div id="client-section" style="display: none;">
+                <div class="card">
+                    <h3>أوصف شنوة تحب تصلح؟</h3>
+                    <textarea id="job-input" placeholder="مثال: عندي تسرب ماء في الكوجينة حاجتي ببلومبي في تونس العاصمة..."></textarea>
+                    <button class="btn btn-primary" onclick="notify('تم النشر! توة الصنايعية يطلبوك.')">نشر الطلب للجميع</button>
                 </div>
             </div>
         </div>
     </section>
 
     <script>
-        let isLoginMode = true;
-        let users = JSON.parse(localStorage.getItem('sanaie_v3_users')) || [];
+        let isLogin = true;
+        let users = JSON.parse(localStorage.getItem('sanaie_final_db')) || [];
         let currentUser = null;
 
-        // --- نظام التنبيهات ---
         function notify(msg) {
             const t = document.getElementById('toast');
-            t.innerText = msg;
-            t.style.display = 'block';
-            setTimeout(() => { t.style.display = 'none'; }, 3000);
+            t.innerText = msg; t.style.display = 'block';
+            setTimeout(() => t.style.display = 'none', 3000);
         }
 
-        // --- التبديل بين الدخول والتسجيل ---
-        function toggleAuthMode() {
-            isLoginMode = !isLoginMode;
-            document.getElementById('register-only').style.display = isLoginMode ? 'none' : 'block';
-            document.getElementById('main-auth-btn').innerText = isLoginMode ? 'تسجيل الدخول' : 'إنشاء حساب جديد';
-            document.getElementById('auth-desc').innerText = isLoginMode ? 'مرحباً بك، سجل دخولك للبدء' : 'سجل بياناتك للانضمام إلينا';
-            document.getElementById('toggle-link').innerText = isLoginMode ? 'إنشاء حساب جديد' : 'لديك حساب؟ سجل دخولك';
+        function toggleAuth() {
+            isLogin = !isLogin;
+            document.getElementById('register-fields').style.display = isLogin ? 'none' : 'block';
+            document.getElementById('toggle-txt').innerText = isLogin ? 'إنشاء حساب جديد' : 'لديك حساب؟ سجل دخولك';
         }
 
-        // --- معالجة الدخول ---
         function handleAuth() {
             const email = document.getElementById('email').value;
             const pass = document.getElementById('password').value;
 
-            // دخول المدير
+            // شرط الدخول للمدير
             if (email === "admin@sanaie.tn" && pass === "admin123") {
-                notify("أهلاً سيدي المدير...");
-                // يمكنك إضافة لوحة إدارة هنا
+                showAdmin();
                 return;
             }
 
-            if (isLoginMode) {
+            if (isLogin) {
                 const user = users.find(u => u.email === email && u.pass === pass);
-                if (user) {
-                    enterApp(user);
-                } else {
-                    notify("خطأ في البيانات!");
-                }
+                if (user) enterApp(user);
+                else notify("بيانات خاطئة!");
             } else {
                 const name = document.getElementById('fullname').value;
                 const phone = document.getElementById('phone').value;
                 const role = document.getElementById('user-role').value;
+                if(!name || !phone) return notify("أكمل البيانات!");
                 
-                if (!name || !phone) return notify("يرجى إكمال البيانات");
-
                 const newUser = { email, pass, name, phone, role, balance: 0, photos: [] };
                 users.push(newUser);
-                localStorage.setItem('sanaie_v3_users', JSON.stringify(users));
-                notify("تم إنشاء الحساب!");
+                localStorage.setItem('sanaie_final_db', JSON.stringify(users));
                 enterApp(newUser);
+            }
+        }
+
+        function showAdmin() {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('admin-page').classList.add('active');
+            renderAdminTable();
+        }
+
+        function renderAdminTable() {
+            const list = document.getElementById('admin-list');
+            list.innerHTML = '';
+            users.filter(u => u.role === 'artisan').forEach(u => {
+                list.innerHTML += `
+                    <tr>
+                        <td>${u.name}</td>
+                        <td>${u.phone}</td>
+                        <td><b>${u.balance} د.ت</b></td>
+                        <td><button onclick="topUp('${u.email}')" style="padding:5px 10px; background:var(--secondary); color:white; border:none; border-radius:5px; cursor:pointer;">شحن</button></td>
+                    </tr>`;
+            });
+        }
+
+        function topUp(email) {
+            const val = prompt("أدخل مبلغ الشحن:");
+            if(val && !isNaN(val)) {
+                const idx = users.findIndex(u => u.email === email);
+                users[idx].balance += parseFloat(val);
+                localStorage.setItem('sanaie_final_db', JSON.stringify(users));
+                renderAdminTable();
+                notify("تم الشحن بنجاح");
             }
         }
 
         function enterApp(user) {
             currentUser = user;
-            // إخفاء صفحة الدخول وإظهار الرئيسية
-            document.getElementById('login-page').classList.remove('active');
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
             document.getElementById('main-page').classList.add('active');
             
-            // تحديث واجهة المستخدم
             document.getElementById('nav-name').innerText = user.name;
             document.getElementById('nav-role').innerText = user.role === 'artisan' ? 'صنايعي' : 'حريف';
             
             if (user.role === 'artisan') {
-                document.getElementById('artisan-tools').style.display = 'block';
-                document.getElementById('nav-balance-span').style.display = 'inline-block';
+                document.getElementById('artisan-section').style.display = 'block';
+                document.getElementById('nav-balance-box').style.display = 'inline-block';
                 document.getElementById('nav-balance').innerText = user.balance;
-                document.getElementById('panel-title').innerText = "طلبات عمل لك";
                 renderGallery();
             } else {
-                document.getElementById('client-post-area').style.display = 'block';
-                document.getElementById('panel-title').innerText = "انشر طلباً جديداً";
+                document.getElementById('client-section').style.display = 'block';
             }
         }
 
-        // --- ميزة معرض الصور ---
-        function processUpload(input) {
+        function uploadPhoto(input) {
             if (input.files && input.files[0]) {
                 const reader = new FileReader();
                 reader.onload = (e) => {
                     currentUser.photos.push(e.target.result);
-                    saveData();
+                    const idx = users.findIndex(u => u.email === currentUser.email);
+                    users[idx] = currentUser;
+                    localStorage.setItem('sanaie_final_db', JSON.stringify(users));
                     renderGallery();
-                    notify("تم إضافة الصورة بنجاح");
                 };
                 reader.readAsDataURL(input.files[0]);
             }
         }
 
         function renderGallery() {
-            const gallery = document.getElementById('artisan-gallery');
-            gallery.innerHTML = '';
-            (currentUser.photos || []).forEach(src => {
-                gallery.innerHTML += `<img src="${src}" class="gallery-item">`;
+            const g = document.getElementById('gallery');
+            g.innerHTML = '';
+            currentUser.photos.forEach(src => {
+                g.innerHTML += `<img src="${src}" class="gallery-item">`;
             });
         }
 
-        function saveData() {
-            const idx = users.findIndex(u => u.email === currentUser.email);
-            users[idx] = currentUser;
-            localStorage.setItem('sanaie_v3_users', JSON.stringify(users));
-        }
-
-        function logout() {
-            notify("جاري الخروج...");
-            setTimeout(() => { location.reload(); }, 1000);
-        }
+        function logout() { location.reload(); }
     </script>
 </body>
-                          </html>
+</html>
 
